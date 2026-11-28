@@ -7106,7 +7106,7 @@
 		)
 		(uuid "904b16fa-9c6f-4e60-b333-6b1b34b03f0f")
 	)
-	(text "Put a jumper on J2\nbetween pins 1 and 2\nto use the PCB when a\nUSB cable is plugged in\nbut the board is not\nplugged into the scope."
+	(text "Put a jumper on JP9\nbetween pins 1 and 2\nto use the PCB when a\nUSB cable is plugged in\nbut the board is not\nplugged into the scope."
 		(exclude_from_sim no)
 		(at 298.704 126.746 0)
 		(effects
@@ -12941,7 +12941,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "41e4bca2-e7aa-47e9-a1fa-59afc21ab7e1")
-		(property "Reference" "R13"
+		(property "Reference" "R21"
 			(at 219.71 122.936 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13003,7 +13003,7 @@
 		(instances
 			(project "cordyceps"
 				(path "/1baee9dc-0bab-428d-b6cf-319818549d3a"
-					(reference "R13")
+					(reference "R21")
 					(unit 1)
 				)
 			)
@@ -16770,7 +16770,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f066913f-ed7f-4688-894e-3884640075ed")
-		(property "Reference" "R14"
+		(property "Reference" "R22"
 			(at 328.93 120.904 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16832,7 +16832,7 @@
 		(instances
 			(project "cordyceps"
 				(path "/1baee9dc-0bab-428d-b6cf-319818549d3a"
-					(reference "R14")
+					(reference "R22")
 					(unit 1)
 				)
 			)
