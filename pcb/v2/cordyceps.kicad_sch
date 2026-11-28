@@ -7085,7 +7085,7 @@
 		)
 		(uuid "556cbcde-bd5e-4e85-b8a6-99307e101216")
 	)
-	(text "3V3 is generated on the Core2350,\nso this is an output."
+	(text "3V3 is generated on the Core2350B,\nso this is an output."
 		(exclude_from_sim no)
 		(at 194.818 33.02 0)
 		(effects
@@ -7166,6 +7166,17 @@
 			(justify left)
 		)
 		(uuid "f424eb3b-2628-408c-8b56-f1bc6f60759d")
+	)
+	(text "CD pulldown is not\nneeded: patched firmware\ndisables the check."
+		(exclude_from_sim no)
+		(at 92.964 103.632 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f628a5f5-d742-49f5-ada6-f1d68e8a1ebb")
 	)
 	(text "This is a PCB \"connector\", not the expensive\nConnectivity AMP Connectors 1-1734099-0.\nThe pinout is different the real connector\nso that we can reuse a standard SAMTEC footprint."
 		(exclude_from_sim no)
