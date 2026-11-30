@@ -43,6 +43,8 @@
 typedef unsigned int address;
 typedef uint32_t        reg;
 
+// Register order as defined in org.gnu.gdb.power.core:
+// https://sourceware.org/gdb/current/onlinedocs/gdb.html/PowerPC-Features.html
 enum GDB_REGISTER {
     GDB_CPU_PPC_REG_R0      = 0,
     GDB_CPU_PPC_REG_R1      = 1,
@@ -89,6 +91,53 @@ struct gdb_state {
     int signum;
     reg registers[GDB_CPU_NUM_REGISTERS];
 };
+
+static const char target_xml[] =
+    "<?xml version=\"1.0\"?>\n"
+    "<!DOCTYPE target SYSTEM \"gdb-target.dtd\">\n"
+    "<target version=\"1.0\">\n"
+    "  <architecture>powerpc:common</architecture>\n"
+    "  <feature name=\"org.gnu.gdb.power.core\">\n"
+    "    <reg name=\"r0\"  bitsize=\"32\" regnum=\"0\"  type=\"uint32\"/>\n"
+    "    <reg name=\"r1\"  bitsize=\"32\" regnum=\"1\"  type=\"data_ptr\"/>\n"
+    "    <reg name=\"r2\"  bitsize=\"32\" regnum=\"2\"  type=\"uint32\"/>\n"
+    "    <reg name=\"r3\"  bitsize=\"32\" regnum=\"3\"  type=\"uint32\"/>\n"
+    "    <reg name=\"r4\"  bitsize=\"32\" regnum=\"4\"  type=\"uint32\"/>\n"
+    "    <reg name=\"r5\"  bitsize=\"32\" regnum=\"5\"  type=\"uint32\"/>\n"
+    "    <reg name=\"r6\"  bitsize=\"32\" regnum=\"6\"  type=\"uint32\"/>\n"
+    "    <reg name=\"r7\"  bitsize=\"32\" regnum=\"7\"  type=\"uint32\"/>\n"
+    "    <reg name=\"r8\"  bitsize=\"32\" regnum=\"8\"  type=\"uint32\"/>\n"
+    "    <reg name=\"r9\"  bitsize=\"32\" regnum=\"9\"  type=\"uint32\"/>\n"
+    "    <reg name=\"r10\" bitsize=\"32\" regnum=\"10\" type=\"uint32\"/>\n"
+    "    <reg name=\"r11\" bitsize=\"32\" regnum=\"11\" type=\"uint32\"/>\n"
+    "    <reg name=\"r12\" bitsize=\"32\" regnum=\"12\" type=\"uint32\"/>\n"
+    "    <reg name=\"r13\" bitsize=\"32\" regnum=\"13\" type=\"uint32\"/>\n"
+    "    <reg name=\"r14\" bitsize=\"32\" regnum=\"14\" type=\"uint32\"/>\n"
+    "    <reg name=\"r15\" bitsize=\"32\" regnum=\"15\" type=\"uint32\"/>\n"
+    "    <reg name=\"r16\" bitsize=\"32\" regnum=\"16\" type=\"uint32\"/>\n"
+    "    <reg name=\"r17\" bitsize=\"32\" regnum=\"17\" type=\"uint32\"/>\n"
+    "    <reg name=\"r18\" bitsize=\"32\" regnum=\"18\" type=\"uint32\"/>\n"
+    "    <reg name=\"r19\" bitsize=\"32\" regnum=\"19\" type=\"uint32\"/>\n"
+    "    <reg name=\"r20\" bitsize=\"32\" regnum=\"20\" type=\"uint32\"/>\n"
+    "    <reg name=\"r21\" bitsize=\"32\" regnum=\"21\" type=\"uint32\"/>\n"
+    "    <reg name=\"r22\" bitsize=\"32\" regnum=\"22\" type=\"uint32\"/>\n"
+    "    <reg name=\"r23\" bitsize=\"32\" regnum=\"23\" type=\"uint32\"/>\n"
+    "    <reg name=\"r24\" bitsize=\"32\" regnum=\"24\" type=\"uint32\"/>\n"
+    "    <reg name=\"r25\" bitsize=\"32\" regnum=\"25\" type=\"uint32\"/>\n"
+    "    <reg name=\"r26\" bitsize=\"32\" regnum=\"26\" type=\"uint32\"/>\n"
+    "    <reg name=\"r27\" bitsize=\"32\" regnum=\"27\" type=\"uint32\"/>\n"
+    "    <reg name=\"r28\" bitsize=\"32\" regnum=\"28\" type=\"uint32\"/>\n"
+    "    <reg name=\"r29\" bitsize=\"32\" regnum=\"29\" type=\"uint32\"/>\n"
+    "    <reg name=\"r30\" bitsize=\"32\" regnum=\"30\" type=\"uint32\"/>\n"
+    "    <reg name=\"r31\" bitsize=\"32\" regnum=\"31\" type=\"uint32\"/>\n"
+    "    <reg name=\"pc\"  bitsize=\"32\" regnum=\"32\" type=\"code_ptr\"/>\n"
+    "    <reg name=\"msr\" bitsize=\"32\" regnum=\"33\" type=\"uint32\"/>\n"
+    "    <reg name=\"cr\"  bitsize=\"32\" regnum=\"34\" type=\"uint32\"/>\n"
+    "    <reg name=\"lr\"  bitsize=\"32\" regnum=\"35\" type=\"code_ptr\"/>\n"
+    "    <reg name=\"ctr\" bitsize=\"32\" regnum=\"36\" type=\"uint32\"/>\n"
+    "    <reg name=\"xer\" bitsize=\"32\" regnum=\"37\" type=\"uint32\"/>\n"
+    "  </feature>\n"
+    "</target>\n";
 
 /*****************************************************************************
  * Prototypes
@@ -1007,7 +1056,7 @@ static int gdb_read(struct gdb_state *state, char *buf, unsigned int buf_len,
 int gdb_main(struct gdb_state *state)
 {
     address addr;
-    char pkt_buf[256];
+    char pkt_buf[512];
     int status;
     unsigned int length;
     unsigned int pkt_len;
@@ -1203,6 +1252,86 @@ int gdb_main(struct gdb_state *state)
         case 's':
             gdb_step(state);
             return 0;
+
+        #ifdef GDBSTUB_ARCH_PPC
+        /*
+         * qSupported / qXfer
+         * Advertise that we can return xmlRegister information
+         * https://sourceware.org/gdb/current/onlinedocs/gdb.html/General-Query-Packets.html#qSupported
+         */
+        case 'q':
+            const char qSupportedStr[]  = "qSupported";
+            const int qSupportedLen     = strlen(qSupportedStr);
+
+            if (pkt_len >= qSupportedLen && strncmp(pkt_buf, qSupportedStr, qSupportedLen) == 0){
+                if (pkt_len == qSupportedLen || pkt_buf[qSupportedLen] == ':'){
+                    const char replyStr[] = "PacketSize=200;qXfer:features:read+";
+
+                    gdb_send_packet(state, replyStr, sizeof(replyStr) -1);
+                    break;
+                }
+            }
+
+            const char qXferTargetStr[] = "qXfer:features:read:target.xml:";
+            const int qXferTargetLen    = strlen(qXferTargetStr);
+
+            if (pkt_len >= qXferTargetLen && strncmp(pkt_buf, qXferTargetStr, qXferTargetLen) == 0){
+                // Parse offset and length parameters
+                ptr_next = pkt_buf + qXferTargetLen;
+
+                int req_offset;
+                token_expect_integer_arg(req_offset);
+                if (ptr_next == pkt_buf + qXferTargetLen)
+                    goto error;
+
+                token_expect_seperator(',');
+
+                int req_len;
+                token_expect_integer_arg(req_len);
+                if (ptr_next != pkt_buf + pkt_len)
+                    goto error;
+
+                // Now send the requested bytes from target.xml
+                const int target_xml_len = strlen(target_xml);
+
+                if (req_offset > target_xml_len)
+                    goto error;
+
+                if (req_offset < target_xml_len && req_len == 0)
+                    goto error;
+
+                if (req_offset == target_xml_len){
+                    // Empty return string
+                    gdb_send_packet(state, "l", 1);
+                    break;
+                }
+
+                // Send back the requested data, but clamp it to the number of bytes
+                // left in the xml string, the number of bytes requested and the
+                // maximum number of bytes in the return packet.
+
+                // hex -> 2 transmit characteres per byte. -1 for 'l' or 'm' prefix.
+                int max_pkt_len = (sizeof(pkt_buf) - 1) / 2;
+
+                int count       = target_xml_len - req_offset;
+                count           = req_len < count ? req_len : count;
+                count           = count < max_pkt_len ? count : max_pkt_len;
+
+                pkt_buf[0]  = count == target_xml_len ? 'l' : 'm';
+                int encoded = gdb_enc_bin(pkt_buf + 1, sizeof(pkt_buf) - 1, target_xml + req_offset, count);
+
+                if (encoded == GDB_EOF)
+                    goto error;
+
+                gdb_send_packet(state, pkt_buf, 1 + encoded);
+                break;
+            }
+
+            // Unsupported command
+            gdb_send_packet(state, NULL, 0);
+
+            break;
+        #endif
 
         case '?':
             gdb_send_signal_packet(state, pkt_buf, sizeof(pkt_buf),

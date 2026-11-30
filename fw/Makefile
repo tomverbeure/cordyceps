@@ -17,8 +17,7 @@ terminal2:
 	picocom --echo --baud 38400  /dev/cu.usbmodem1101
 
 gdb:
-	/opt/homebrew/bin/gdb -nx -q -batch \
-		-ex 'set architecture powerpc:common' \
+	/opt/homebrew/bin/gdb -nx -q \
 		-ex 'set endian big' \
 		-ex 'set remotetimeout 1' \
 		-ex 'set debug remote 1' \
