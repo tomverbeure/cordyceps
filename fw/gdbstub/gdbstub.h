@@ -292,6 +292,9 @@ int gdb_sys_mem_readb(struct gdb_state *state, address addr, char *val);
 int gdb_sys_mem_writeb(struct gdb_state *state, address addr, char val);
 int gdb_sys_continue(struct gdb_state *state);
 int gdb_sys_step(struct gdb_state *state);
+#ifdef GDBSTUB_ARCH_PPC
+int gdb_sys_resume(void);
+#endif
 
 #ifdef GDBSTUB_IMPLEMENTATION
 
@@ -902,8 +905,7 @@ static int gdb_mem_write(struct gdb_state *state, const char *buf,
  */
 int gdb_continue(struct gdb_state *state)
 {
-    gdb_sys_continue(state);
-    return 0;
+    return gdb_sys_continue(state);
 }
 
 /*
@@ -911,8 +913,7 @@ int gdb_continue(struct gdb_state *state)
  */
 int gdb_step(struct gdb_state *state)
 {
-    gdb_sys_step(state);
-    return 0;
+    return gdb_sys_step(state);
 }
 
 /*****************************************************************************
@@ -1242,7 +1243,16 @@ int gdb_main(struct gdb_state *state)
          * Command Format: c [addr]
          */
         case 'c':
-            gdb_continue(state);
+            #ifdef GDBSTUB_ARCH_PPC
+            // Only support 'c' for now, not 'c addr'
+            if (pkt_len != 1){
+                gdb_send_packet(state, NULL, 0);
+                break;
+            }
+            #endif
+
+            if (gdb_continue(state) != 0)
+                goto error;
             return 0;
 
         /*
@@ -1250,10 +1260,36 @@ int gdb_main(struct gdb_state *state)
          * Command Format: s [addr]
          */
         case 's':
-            gdb_step(state);
+            #ifdef GDBSTUB_ARCH_PPC
+            // Only support 's' for now, not 's addr'
+            if (pkt_len != 1){
+                gdb_send_packet(state, NULL, 0);
+                break;
+            }
+            #endif
+
+            if (gdb_step(state) != 0)
+                goto error;
             return 0;
 
         #ifdef GDBSTUB_ARCH_PPC
+        /*
+         * Detach
+         * Command Format: D [pid]
+         */
+        case 'D':
+            // Only support 'D', not 'D;pid'
+            if (pkt_len != 1){
+                gdb_send_packet(state, NULL, 0);
+                break;
+            }
+
+            if (gdb_sys_resume() != 0)
+                goto error;
+
+            gdb_send_ok_packet(state, pkt_buf, sizeof(pkt_buf));
+            return 0;
+
         /*
          * qSupported / qXfer
          * Advertise that we can return xmlRegister information
