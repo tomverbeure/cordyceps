@@ -30,6 +30,80 @@
 
 /*****************************************************************************
  *
+ *  PowerPC
+ *
+ ****************************************************************************/
+
+#ifdef GDBSTUB_ARCH_PPC
+
+/*****************************************************************************
+ * Types
+ ****************************************************************************/
+
+typedef unsigned int address;
+typedef uint32_t        reg;
+
+enum GDB_REGISTER {
+    GDB_CPU_PPC_REG_R0      = 0,
+    GDB_CPU_PPC_REG_R1      = 1,
+    GDB_CPU_PPC_REG_R2      = 2,
+    GDB_CPU_PPC_REG_R3      = 3,
+    GDB_CPU_PPC_REG_R4      = 4,
+    GDB_CPU_PPC_REG_R5      = 5,
+    GDB_CPU_PPC_REG_R6      = 6,
+    GDB_CPU_PPC_REG_R7      = 7,
+    GDB_CPU_PPC_REG_R8      = 8,
+    GDB_CPU_PPC_REG_R9      = 9,
+    GDB_CPU_PPC_REG_R10     = 10,
+    GDB_CPU_PPC_REG_R11     = 11,
+    GDB_CPU_PPC_REG_R12     = 12,
+    GDB_CPU_PPC_REG_R13     = 13,
+    GDB_CPU_PPC_REG_R14     = 14,
+    GDB_CPU_PPC_REG_R15     = 15,
+    GDB_CPU_PPC_REG_R16     = 16,
+    GDB_CPU_PPC_REG_R17     = 17,
+    GDB_CPU_PPC_REG_R18     = 18,
+    GDB_CPU_PPC_REG_R19     = 19,
+    GDB_CPU_PPC_REG_R20     = 20,
+    GDB_CPU_PPC_REG_R21     = 21,
+    GDB_CPU_PPC_REG_R22     = 22,
+    GDB_CPU_PPC_REG_R23     = 23,
+    GDB_CPU_PPC_REG_R24     = 24,
+    GDB_CPU_PPC_REG_R25     = 25,
+    GDB_CPU_PPC_REG_R26     = 26,
+    GDB_CPU_PPC_REG_R27     = 27,
+    GDB_CPU_PPC_REG_R28     = 28,
+    GDB_CPU_PPC_REG_R29     = 29,
+    GDB_CPU_PPC_REG_R30     = 30,
+    GDB_CPU_PPC_REG_R31     = 31,
+    GDB_CPU_PPC_REG_PC      = 32,
+    GDB_CPU_PPC_REG_MSR     = 33,
+    GDB_CPU_PPC_REG_CR      = 34,
+    GDB_CPU_PPC_REG_LR      = 35,
+    GDB_CPU_PPC_REG_CTR     = 36,
+    GDB_CPU_PPC_REG_XER     = 37,
+    GDB_CPU_NUM_REGISTERS
+};
+
+struct gdb_state {
+    int signum;
+    reg registers[GDB_CPU_NUM_REGISTERS];
+};
+
+/*****************************************************************************
+ * Prototypes
+ ****************************************************************************/
+
+struct gdb_buffer;
+extern struct gdb_buffer gdb_input, gdb_output;
+
+void gdb_buf_write(struct gdb_buffer *buf, int ch);
+int gdb_buf_read(struct gdb_buffer *buf);
+
+#endif /* GDBSTUB_ARCH_PPC */
+
+/*****************************************************************************
+ *
  *  Mock
  *
  ****************************************************************************/
