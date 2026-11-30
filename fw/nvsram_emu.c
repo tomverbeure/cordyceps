@@ -37,7 +37,7 @@ bool nvsram_emu_patch_cs()
     vxw_log("Disabling CS2...\n\r");
 
     const char *error = "!!! Disabling CS2 failed";
-    bool ret = bdm_write_word(BR2, 0x02800400);
+    bool ret = bdm_write_mmio(BR2, 0x02800400);
     if (!ret)
         goto fail;
 
@@ -47,8 +47,8 @@ bool nvsram_emu_patch_cs()
     // SCY=15:  Number of wait cycles 
     // TRLX=1:  Timing relax -> double the number of wait states and increase setup and hold times for CS and OE/WE.
     // So right now, we're lookig at 30 wait cycles or 150 CPU cycles to handle NVSRAM accesses.
-    ret =        bdm_write_word(OR7, 0xFFFF8DF4);
-    ret = ret && bdm_write_word(BR7, 0x02800401);
+    ret =        bdm_write_mmio(OR7, 0xFFFF8DF4);
+    ret = ret && bdm_write_mmio(BR7, 0x02800401);
     if (!ret)
         goto fail;
 

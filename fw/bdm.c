@@ -148,6 +148,11 @@ enum {
     SPR_DPDR        = 630,              // Development Port Data Register: CPU/debugger data exchange
 };
 
+enum {
+    OP_STW_R0      = 0x90010000,       // STW R0,0(R1)
+    OP_STB_R0      = 0x98010000,       // STB R0,0(R1)
+};
+
 #define PPC_BIT(n)      (1u << (31 - (n)))
 #define PPC_NOP         0x60000000
 #define PPC_RFI         0x4c000064
@@ -302,7 +307,19 @@ bool bdm_read_halfword(uint32_t address, uint16_t *value)
     return true;
 }
 
-static bool bdm_write_memory(uint32_t address, uint32_t value, bool flush_cache)
+// Read one 8-bit register
+bool bdm_read_byte(uint32_t address, uint8_t *value)
+{
+    uint32_t result;
+    // LBZ R0,0(R1)
+    if (!bdm_read_memory(address, 0x88010000, &result))
+        return false;
+
+    *value = (uint8_t)result;
+    return true;
+}
+
+static bool bdm_write_memory(uint32_t address, uint32_t instruction, uint32_t value, bool flush_cache)
 {
     uint32_t saved_r0;
     uint32_t saved_r1;
@@ -326,8 +343,7 @@ static bool bdm_write_memory(uint32_t address, uint32_t value, bool flush_cache)
         goto restore;
 
     // Store to memory
-    // STW R0,0(R1)
-    ret = bdm_instruction(0x90010000);
+    ret = bdm_instruction(instruction);
     if (!ret)
         goto restore;
 
@@ -359,7 +375,17 @@ restore:
 
 bool bdm_write_word(uint32_t address, uint32_t value)
 {
-    return bdm_write_memory(address, value, /* flush_cache */ true);
+    return bdm_write_memory(address, OP_STW_R0, value, /* flush_cache */ true);
+}
+
+bool bdm_write_byte(uint32_t address, uint8_t value)
+{
+    return bdm_write_memory(address, OP_STB_R0, value, /* flush_cache */ true);
+}
+
+bool bdm_write_mmio(uint32_t address, uint32_t value)
+{
+    return bdm_write_memory(address, OP_STW_R0, value, /* flush_cache */ false);
 }
 
 // Disable double-clock mode on TDS3000B model.
@@ -425,14 +451,14 @@ bool bdm_restore_boot_clock(void)
     // We're not only clearing MF but also touching all other bits of the register.
     // That's fine at initial powerup, but it clobbers flags that you might need
     // if you do this at random. (We don't plan to do this...)
-    ret = bdm_write_memory(PLPRCR, 0x00005000, false);
+    ret = bdm_write_mmio(PLPRCR, 0x00005000);
     if (!ret)
         goto restore_ictrl;
 
     // SCCR: System Clock and Reset Control.
     // Set everything to reasonable defaults. Same thing here: we're clobbering
     // a lot of things that might only be OK after initial reset.
-    ret = bdm_write_memory(SCCR, 0x21800000, false);
+    ret = bdm_write_mmio(SCCR, 0x21800000);
     if (!ret)
         goto restore_ictrl;
 
