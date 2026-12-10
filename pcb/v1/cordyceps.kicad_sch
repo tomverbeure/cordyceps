@@ -9556,7 +9556,7 @@
 	)
 	(text "Battery retention is only needed for\nthe RTC. The rest of the NVSRAM data is\nbacked up in the flash on the RP2350B."
 		(exclude_from_sim no)
-		(at 162.814 204.216 0)
+		(at 113.792 174.498 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -9624,6 +9624,16 @@
 		)
 		(uuid "556cbcde-bd5e-4e85-b8a6-99307e101216")
 	)
+	(text "All Poka Yoke devices should be\nwired up straight-through:\nRXD <-> RXD_FINAL\nTXD <-> TXD_FINAL\n..."
+		(exclude_from_sim no)
+		(at 356.108 20.066 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "5f7a7ed1-63a4-4d51-9364-311a39182e9e")
+	)
 	(text "3V3 is generated on the Core2350,\nso this is an output."
 		(exclude_from_sim no)
 		(at 194.818 33.02 0)
@@ -9634,6 +9644,16 @@
 			(justify left)
 		)
 		(uuid "81d21172-05f1-47fc-a49b-87a4187245d0")
+	)
+	(text "PCF8563T says C2 \nshould be DNP."
+		(exclude_from_sim no)
+		(at 163.068 202.946 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "83470f8f-f82b-4c98-96f6-c4b1c4ebe84d")
 	)
 	(text "MSB!"
 		(exclude_from_sim no)
@@ -10529,7 +10549,7 @@
 	)
 	(wire
 		(pts
-			(xy 383.54 43.18) (xy 397.51 43.18)
+			(xy 383.54 48.26) (xy 397.51 48.26)
 		)
 		(stroke
 			(width 0)
@@ -11599,7 +11619,7 @@
 	)
 	(wire
 		(pts
-			(xy 383.54 31.75) (xy 397.51 31.75)
+			(xy 383.54 36.83) (xy 397.51 36.83)
 		)
 		(stroke
 			(width 0)
@@ -11789,7 +11809,7 @@
 	)
 	(wire
 		(pts
-			(xy 383.54 66.04) (xy 397.51 66.04)
+			(xy 383.54 71.12) (xy 397.51 71.12)
 		)
 		(stroke
 			(width 0)
@@ -11889,7 +11909,7 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 48.26) (xy 360.68 48.26)
+			(xy 345.44 53.34) (xy 360.68 53.34)
 		)
 		(stroke
 			(width 0)
@@ -11949,7 +11969,7 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 66.04) (xy 360.68 66.04)
+			(xy 345.44 71.12) (xy 360.68 71.12)
 		)
 		(stroke
 			(width 0)
@@ -12559,7 +12579,7 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 26.67) (xy 360.68 26.67)
+			(xy 345.44 31.75) (xy 360.68 31.75)
 		)
 		(stroke
 			(width 0)
@@ -12699,7 +12719,7 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 31.75) (xy 360.68 31.75)
+			(xy 345.44 36.83) (xy 360.68 36.83)
 		)
 		(stroke
 			(width 0)
@@ -12749,7 +12769,7 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 60.96) (xy 360.68 60.96)
+			(xy 345.44 66.04) (xy 360.68 66.04)
 		)
 		(stroke
 			(width 0)
@@ -13419,7 +13439,7 @@
 	)
 	(wire
 		(pts
-			(xy 383.54 60.96) (xy 397.51 60.96)
+			(xy 383.54 66.04) (xy 397.51 66.04)
 		)
 		(stroke
 			(width 0)
@@ -13429,7 +13449,7 @@
 	)
 	(wire
 		(pts
-			(xy 383.54 48.26) (xy 397.51 48.26)
+			(xy 383.54 53.34) (xy 397.51 53.34)
 		)
 		(stroke
 			(width 0)
@@ -13539,7 +13559,7 @@
 	)
 	(wire
 		(pts
-			(xy 383.54 26.67) (xy 394.97 26.67)
+			(xy 383.54 31.75) (xy 394.97 31.75)
 		)
 		(stroke
 			(width 0)
@@ -13969,7 +13989,7 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 43.18) (xy 360.68 43.18)
+			(xy 345.44 48.26) (xy 360.68 48.26)
 		)
 		(stroke
 			(width 0)
@@ -14418,7 +14438,7 @@
 		(uuid "00d45ed9-f6fe-41e6-95e2-35d0de7167f5")
 	)
 	(label "VXW_TXD"
-		(at 386.08 31.75 0)
+		(at 386.08 36.83 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -14498,7 +14518,7 @@
 		(uuid "09de577c-5fb4-4484-a6ba-1a9f7bea2e17")
 	)
 	(label "RXD"
-		(at 386.08 43.18 0)
+		(at 386.08 48.26 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -14588,7 +14608,7 @@
 		(uuid "14d01311-bc44-41b7-83e3-17b61c00d108")
 	)
 	(label "RXD_FINAL"
-		(at 345.44 43.18 0)
+		(at 345.44 48.26 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -14848,7 +14868,7 @@
 		(uuid "32cd1b4b-3e57-43cc-b54f-39e77140acf6")
 	)
 	(label "RTS"
-		(at 386.08 60.96 0)
+		(at 386.08 66.04 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -15038,7 +15058,7 @@
 		(uuid "4ab46437-32ac-4ff2-bb60-6ecdbd2f7161")
 	)
 	(label "VXW_RXD_FINAL"
-		(at 345.44 26.67 0)
+		(at 345.44 31.75 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -15258,7 +15278,7 @@
 		(uuid "6aa3d375-9c48-47c8-832e-57887f7e41b1")
 	)
 	(label "CTS_FINAL"
-		(at 345.44 66.04 0)
+		(at 345.44 71.12 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -15268,7 +15288,7 @@
 		(uuid "6b4ea342-a04b-4b50-95de-95713dbcc0f5")
 	)
 	(label "RTS_FINAL"
-		(at 345.44 60.96 0)
+		(at 345.44 66.04 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -15458,7 +15478,7 @@
 		(uuid "8dc15746-8cae-4f33-a2ef-ede935512afd")
 	)
 	(label "TXD_FINAL"
-		(at 345.44 48.26 0)
+		(at 345.44 53.34 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -15638,7 +15658,7 @@
 		(uuid "a8a32bc7-6e25-46ab-80af-e1906bacf624")
 	)
 	(label "TXD"
-		(at 386.08 48.26 0)
+		(at 386.08 53.34 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -15828,7 +15848,7 @@
 		(uuid "bd7e0603-cf03-41e8-8dbe-f23a2533fe3b")
 	)
 	(label "VXW_TXD_FINAL"
-		(at 345.44 31.75 0)
+		(at 345.44 36.83 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -15888,7 +15908,7 @@
 		(uuid "c5154761-3c5c-4c09-bee7-fdef82eee6de")
 	)
 	(label "VXW_RXD"
-		(at 386.08 26.67 0)
+		(at 386.08 31.75 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -16088,7 +16108,7 @@
 		(uuid "d51c46cf-73dd-450b-a73a-09ad385d2dae")
 	)
 	(label "CTS"
-		(at 386.08 66.04 0)
+		(at 386.08 71.12 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -17373,7 +17393,7 @@
 	)
 	(symbol
 		(lib_id "CordycepsLib:Poka_Yoke_UART")
-		(at 372.11 29.21 0)
+		(at 372.11 34.29 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17384,7 +17404,7 @@
 		(fields_autoplaced yes)
 		(uuid "303ab5f4-a580-425f-b4c0-76d586f9d73e")
 		(property "Reference" "R7"
-			(at 372.11 20.32 0)
+			(at 372.11 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17394,7 +17414,7 @@
 			)
 		)
 		(property "Value" "Poka_Yoke_UART"
-			(at 372.11 22.86 0)
+			(at 372.11 27.94 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17404,7 +17424,7 @@
 			)
 		)
 		(property "Footprint" "CordycepsLib:poka_yoke_uart_SMD"
-			(at 372.11 35.56 0)
+			(at 372.11 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17415,7 +17435,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 372.11 35.56 0)
+			(at 372.11 40.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17426,7 +17446,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 372.11 29.21 0)
+			(at 372.11 34.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17539,7 +17559,7 @@
 	)
 	(symbol
 		(lib_id "CordycepsLib:Poka_Yoke_UART")
-		(at 372.11 63.5 0)
+		(at 372.11 68.58 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17550,7 +17570,7 @@
 		(fields_autoplaced yes)
 		(uuid "33764b9b-7cc8-41ea-950c-03770a07600d")
 		(property "Reference" "R5"
-			(at 372.11 54.61 0)
+			(at 372.11 59.69 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17560,7 +17580,7 @@
 			)
 		)
 		(property "Value" "Poka_Yoke_UART"
-			(at 372.11 57.15 0)
+			(at 372.11 62.23 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17570,7 +17590,7 @@
 			)
 		)
 		(property "Footprint" "CordycepsLib:poka_yoke_uart_SMD"
-			(at 372.11 69.85 0)
+			(at 372.11 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17581,7 +17601,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 372.11 69.85 0)
+			(at 372.11 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17592,7 +17612,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 372.11 63.5 0)
+			(at 372.11 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18044,10 +18064,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "4a2e7251-4813-45b8-b25c-cf4481ef4a97")
 		(property "Reference" "R14"
 			(at 341.63 185.166 90)
@@ -19538,10 +19558,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "7787346c-5ade-475c-8919-e4069156f9b5")
 		(property "Reference" "R17"
 			(at 353.06 184.912 90)
@@ -19619,10 +19639,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "7a1f9e45-fcda-4aff-bd04-bc5745d32920")
 		(property "Reference" "C5"
@@ -20491,7 +20511,7 @@
 	)
 	(symbol
 		(lib_id "CordycepsLib:Poka_Yoke_UART")
-		(at 372.11 45.72 0)
+		(at 372.11 50.8 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -20502,7 +20522,7 @@
 		(fields_autoplaced yes)
 		(uuid "825b933e-e4e7-4905-8d08-28ad426b1507")
 		(property "Reference" "R6"
-			(at 372.11 36.83 0)
+			(at 372.11 41.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20512,7 +20532,7 @@
 			)
 		)
 		(property "Value" "Poka_Yoke_UART"
-			(at 372.11 39.37 0)
+			(at 372.11 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20522,7 +20542,7 @@
 			)
 		)
 		(property "Footprint" "CordycepsLib:poka_yoke_uart_SMD"
-			(at 372.11 52.07 0)
+			(at 372.11 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20533,7 +20553,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 372.11 52.07 0)
+			(at 372.11 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20544,7 +20564,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 372.11 45.72 0)
+			(at 372.11 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20941,10 +20961,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "9621982a-16bb-4c6d-b9da-788733c041a9")
 		(property "Reference" "R13"
 			(at 345.44 184.912 90)
@@ -22269,10 +22289,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "b8e225dc-8e88-40db-8fd0-5a6e193dc9ad")
 		(property "Reference" "R15"
 			(at 348.234 213.614 90)
@@ -22746,10 +22766,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "c97a8c1f-dcf5-48dd-b13b-62819be0edb1")
 		(property "Reference" "R18"
 			(at 337.82 185.166 90)
@@ -22998,10 +23018,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "d2046687-0481-494b-acca-68697ea2cf7f")
 		(property "Reference" "R16"
 			(at 349.25 184.912 90)
