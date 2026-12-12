@@ -76,6 +76,17 @@ The board is nothing when the RP2350B doesn't work, so let's get that up and run
   a good thing to test before you solder the remaining components, but
   you should not forget to remove it when you plug in the PCB into the oscilloscope!
 
+* SW1 (nBOOTSEL) and SW2 (RUN)
+
+Now is a good time to check if there's a short between VBUS and GND, since this is
+something that could potentially kill the USB port of your PC. If that comes
+out clean.
+
+With the `3V3_EN` patch installed, the RP2350B should power up successfully by
+connecting the board to your PC with a USB-C cable. Press the nBOOTSEL button
+and keep it pressed, then shortly press the RUN switch.
+
+
 ## Standalone booting the RP2350B 
 
 
