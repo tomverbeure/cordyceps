@@ -9655,6 +9655,16 @@
 		)
 		(uuid "83470f8f-f82b-4c98-96f6-c4b1c4ebe84d")
 	)
+	(text "nCS6 and nCS7\nuse MPC860 pin\nnumbering."
+		(exclude_from_sim no)
+		(at 139.446 116.586 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "8c39ab26-7cb6-4f70-901b-98f06e9b8c39")
+	)
 	(text "MSB!"
 		(exclude_from_sim no)
 		(at 159.512 61.468 0)
@@ -15087,7 +15097,7 @@
 		)
 		(uuid "50f00465-7a91-4648-97e9-7f33c2e16322")
 	)
-	(label "nCE2"
+	(label "nCS7"
 		(at 152.4 115.57 0)
 		(effects
 			(font
@@ -15147,7 +15157,7 @@
 		)
 		(uuid "580f3d55-9b21-4867-946c-ac23e54003b1")
 	)
-	(label "nCE1"
+	(label "nCS6"
 		(at 24.13 90.17 0)
 		(effects
 			(font
@@ -15767,7 +15777,7 @@
 		)
 		(uuid "b830898c-eb0f-4a71-bc6d-043edee5f6ae")
 	)
-	(label "nCE2"
+	(label "nCS7"
 		(at 24.13 87.63 0)
 		(effects
 			(font
@@ -16307,7 +16317,7 @@
 		)
 		(uuid "ebf726e6-9985-4d5f-b076-8325e5bff051")
 	)
-	(label "nCE1"
+	(label "nCS6"
 		(at 152.4 118.11 0)
 		(effects
 			(font
@@ -17730,8 +17740,8 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board no)
+		(in_bom no)
+		(on_board yes)
 		(in_pos_files yes)
 		(dnp yes)
 		(fields_autoplaced yes)
@@ -23505,8 +23515,8 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board no)
+		(in_bom no)
+		(on_board yes)
 		(in_pos_files yes)
 		(dnp yes)
 		(fields_autoplaced yes)
