@@ -67,7 +67,14 @@ The board is nothing when the RP2350B doesn't work, so let's get that up and run
   However, this makes it impossible to power up the RP2350B when the board is not
   plugged into the scope but connect to USB, for testing. 
 
+  The ugly solution is to temporarily add a patch wire and resistor from jumper
+  JP7 to the top of resistor R9:
 
+  ![3V3_EN patch](3V3_EN_resistor.png)
+
+  With this patch, RP2350B will be enabled when you connect the USB cable. It's
+  a good thing to test before you solder the remaining components, but
+  you should not forget to remove it when you plug in the PCB into the oscilloscope!
 
 ## Standalone booting the RP2350B 
 
