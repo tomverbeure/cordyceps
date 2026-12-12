@@ -64,6 +64,7 @@ target_link_libraries(cordyceps
             tinyusb_device
             pico_usb_reset 
             pico_unique_id
+            pico_multicore
             pico_aon_timer
             hardware_i2c
             )

@@ -143,12 +143,12 @@ static bool override_boot_card_id(void)
         goto fail;
     }
 
-    // CS7 of the MPC860 is routed to CS1 (or is it CS2?) of the expansion bus,
+    // CS7 of the MPC860 is routed to nCS7 of the expansion bus,
     // and mapped to address 0x06000000.
     // When asserted, the expansion board is supposed to return an 8-bit card ID number.
     // This *could* have been implemented on the RP2350, but why bother?
     // Just like overriding the value of PB[19] for enabling the diagnostics, put
-    // a breakpoint on the read from address 0x0600000 and change the value to 
+    // a breakpoint on the read from address 0x0600000 and change the value to
     // 0x00, which maps to TDS3VM: an extension card with VGA and RS232 only.
 
     error = "!!! BDM CS7 watchpoint setup failed\n\r";
@@ -397,6 +397,11 @@ int boot_setup()
     if (!ret)
         goto fail;
 
+    error = "!!! NVSRAM chip-select configuration failed\n\r";
+    ret = nvsram_emu_patch_cs();
+    if (!ret)
+        goto fail;
+
     ret = patch_sw_options(true, true, true, true); // VID, TMT, LIM, AAM
     if (!ret)
         return false;
@@ -418,6 +423,7 @@ int main(void)
     vxw_uart_init();
     bdm_init();
     rtc_init();
+    nvsram_emu_init();
 
     boot_setup();
 
@@ -430,10 +436,13 @@ int main(void)
             vxw_log("\n\r");
             switch(c){
                 case 'r': {
+                    // Does not reinit nvsram_emu, so we can check that changed
+                    // settings persist in RAM.
                     boot_setup();
                     break;
                 }
                 case 't': {
+                    // Print time from the RTC chip on PCB.
                     bool time_valid;
                     struct tm rtc_time;
                     rtc_test(&time_valid, &rtc_time);
@@ -444,6 +453,7 @@ int main(void)
                     break;
                 }
                 case 'u': {
+                    // Print UART clock register values.
                     uart_brgc_dump(1); // SCC2: SCPI/RS-232
                     break;
                 }

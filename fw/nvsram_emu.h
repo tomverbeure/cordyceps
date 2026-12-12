@@ -1,6 +1,18 @@
 #ifndef NVSRAM_EMU_H
 #define NVSRAM_EMU_H
 
+#include <stdbool.h>
+#include <stdint.h>
+
+// Hacker's Delight: byte-sized bit reversal
+inline uint8_t nvsram_reverse_byte(uint8_t value)
+{
+    value = ((value & 0x55u) << 1) | ((value & 0xaau) >> 1);
+    value = ((value & 0x33u) << 2) | ((value & 0xccu) >> 2);
+    return  ((value & 0x0fu) << 4) | ((value & 0xf0u) >> 4);
+}
+
+void nvsram_emu_init(void);
 bool nvsram_emu_patch_cs();
 
 #endif

@@ -11,15 +11,15 @@ flash: compile
 
 # Only works when plugged into the second USB port of my Mac
 terminal:
-	picocom --echo --baud 38400  /dev/cu.usbmodem1103
+	picocom --echo --baud 38400  /dev/cu.usbmodem11403
 
 terminal2:
-	picocom --echo --baud 38400  /dev/cu.usbmodem1101
+	picocom --echo --baud 38400  /dev/cu.usbmodem11401
 
 gdb:
 	/opt/homebrew/bin/gdb -nx -q \
 		-ex 'set endian big' \
 		-ex 'set remotetimeout 1' \
 		-ex 'set debug remote 1' \
-		-ex 'target remote /dev/cu.usbmodem1105'
+		-ex 'target remote /dev/cu.usbmodem11405'
 
