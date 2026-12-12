@@ -28,8 +28,8 @@
 #define A9             18
 
 #define RnW            20
-#define nCE2           21
-#define nCE1           22
+#define nCS7           21
+#define nCS6           22
 #define nTA            23
 #define nOE            24
 #define nWE            25
