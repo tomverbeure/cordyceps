@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 // Hacker's Delight: byte-sized bit reversal
-inline uint8_t nvsram_reverse_byte(uint8_t value)
+static inline uint8_t nvsram_reverse_byte(uint8_t value)
 {
     value = ((value & 0x55u) << 1) | ((value & 0xaau) >> 1);
     value = ((value & 0x33u) << 2) | ((value & 0xccu) >> 2);
@@ -13,6 +13,7 @@ inline uint8_t nvsram_reverse_byte(uint8_t value)
 }
 
 void nvsram_emu_init(void);
+void nvsram_emu_process(void);
 bool nvsram_emu_patch_cs();
 
 #endif

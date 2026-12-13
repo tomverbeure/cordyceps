@@ -469,6 +469,7 @@ int main(void)
             }
         }
 
+        nvsram_emu_process();
         vxw_uart_process();
         scpi_uart_process();
         gdb_process();

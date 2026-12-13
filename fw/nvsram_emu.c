@@ -4,13 +4,13 @@
 #include "pico/multicore.h"
 
 #include "nvsram_emu.h"
+#include "nvsram_rtc.h"
 
 #include "bdm.h"
 #include "pins.h"
 #include "vxw_uart.h"
 
 #define NVSRAM_SIZE             2048
-#define NVSRAM_RTC_OFFSET       0x7f8
 #define NVSRAM_DATA_MASK        0xff
 #define NVSRAM_ADDRESS_MASK     ((NVSRAM_SIZE - 1) << A19)
 
@@ -50,8 +50,9 @@ static void __not_in_flash_func(nvsram_observer_core1)(void)
             unsigned address = (prev_pins >> A19) & (NVSRAM_SIZE - 1);
             uint8_t  data    = (uint8_t)prev_pins;
 
-            // Update regular SRAM. For now, don't mess with RTC registers.
-            if (address < NVSRAM_RTC_OFFSET)
+            if (address >= NVSRAM_RTC_OFFSET)
+                nvsram_rtc_write(nvsram_ram + NVSRAM_RTC_OFFSET, address - NVSRAM_RTC_OFFSET, data);
+            else
                 nvsram_ram[address] = data;
         }
 
@@ -62,6 +63,9 @@ static void __not_in_flash_func(nvsram_observer_core1)(void)
             gpio_put_masked(NVSRAM_DATA_MASK, data);
             gpio_set_dir_out_masked(NVSRAM_DATA_MASK);
         }
+
+        if (!bus_state && !prev_bus_state)
+            nvsram_rtc_refresh(nvsram_ram + NVSRAM_RTC_OFFSET);
 
         prev_bus_state = bus_state;
         prev_pins      = pins;
@@ -89,15 +93,18 @@ void nvsram_emu_init(void)
     // nvSramStartupDisplayFlag: 1 selects the normal startup border.
     nvsram_ram[0x7f1] = nvsram_reverse_byte(0x01);
 
-    // DS1742 RTC register stub values: Friday 2026-12-11 00:00:00, battery good.
-    const uint8_t rtc[] = {0x20, 0x00, 0x00, 0x00, 0x86, 0x11, 0x12, 0x26};
-    for (unsigned i = 0; i < sizeof(rtc); ++i)
-        nvsram_ram[NVSRAM_RTC_OFFSET + i] = nvsram_reverse_byte(rtc[i]);
+    nvsram_rtc_init(nvsram_ram + NVSRAM_RTC_OFFSET);
 
     // CPU1 is reserved exclusively for NVSRAM transaction handling.
     multicore_launch_core1(nvsram_observer_core1);
 
     vxw_log(">>> NVSRAM: CPU1 doing NVSRAM transaction handling.\n\r");
+}
+
+// Core 0 polls the physical RTC and publishes updates to core 1.
+void nvsram_emu_process(void)
+{
+    nvsram_rtc_poll();
 }
 
 // By default, CS2 is assigned the range form 0x0280_0000 to 0x0280_7FFF
