@@ -52,6 +52,7 @@ add_executable(cordyceps
             ring_buf.c
             nvsram_emu.c
             nvsram_rtc.c
+            flash_journal.c
             gdb.c
         )
 

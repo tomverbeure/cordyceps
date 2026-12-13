@@ -1,5 +1,8 @@
+#include <inttypes.h>
 #include <stdio.h>
 
+#include "hardware/flash.h"
+#include "hardware/regs/addressmap.h"
 #include "pico/stdlib.h"
 #include "tusb.h"
 
@@ -9,6 +12,7 @@
 #include "scpi_uart.h"
 #include "vxw_uart.h"
 #include "nvsram_emu.h"
+#include "flash_journal.h"
 #include "gdb.h"
 
 #define DEBUG_PB19  1
@@ -418,6 +422,19 @@ fail:
 
 int main(void)
 {
+    // Use the two sectors before the RP2350-E10 UF2 workaround's final sector.
+    struct flash_journal test_journal;
+    const uint32_t test_journal_size    = 2 * FLASH_SECTOR_SIZE;
+    const uint32_t test_journal_address = XIP_BASE + PICO_FLASH_SIZE_BYTES - FLASH_SECTOR_SIZE - test_journal_size;
+
+    // Save a simple 32-bit value in the journal.
+    bool test_journal_ready = flash_journal_open(
+                                    &test_journal, 
+                                    test_journal_address, 
+                                    test_journal_size, 
+                                    0x31545354u,        // "TST1"
+                                    sizeof(uint32_t));
+
     tusb_init(0);
     scpi_uart_init();
     vxw_uart_init();
@@ -458,6 +475,26 @@ int main(void)
                     break;
                 }
                 case 'p': {
+                    break;
+                }
+                case 'f': {
+                    if (!test_journal_ready) {
+                        vxw_log("!!! Test journal unavailable.\n\r");
+                        break;
+                    }
+
+                    uint32_t value = 0;
+                    flash_journal_load(&test_journal, &value, sizeof(value));
+                    ++value;
+
+                    if (flash_journal_save(&test_journal, &value, sizeof(value)) != FLASH_JOURNAL_SAVED) {
+                        vxw_log("!!! Test journal write failed.\n\r");
+                        break;
+                    }
+
+                    char buf[64];
+                    snprintf(buf, sizeof(buf), ">>> Test journal saved %d.\n\r", value);
+                    vxw_log(buf);
                     break;
                 }
                 case 'n': {

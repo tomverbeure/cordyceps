@@ -1,3 +1,8 @@
+// Inline the Pico GPIO helpers in the SRAM-only CPU1 loop, even in -O0 builds.
+#if defined(__GNUC__) && !defined(__clang__) && !defined(__OPTIMIZE__)
+#pragma GCC optimize("O2", "inline")
+#endif
+
 #include <stdalign.h>
 
 #include "pico/stdlib.h"
