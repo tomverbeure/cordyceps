@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "flash_journal.h"
+
 // Hacker's Delight: byte-sized bit reversal
 static inline uint8_t nvsram_reverse_byte(uint8_t value)
 {
@@ -12,7 +14,7 @@ static inline uint8_t nvsram_reverse_byte(uint8_t value)
     return  ((value & 0x0fu) << 4) | ((value & 0xf0u) >> 4);
 }
 
-void nvsram_emu_init(void);
+void nvsram_emu_init(struct flash_journal *);
 void nvsram_emu_process(void);
 bool nvsram_emu_patch_cs();
 

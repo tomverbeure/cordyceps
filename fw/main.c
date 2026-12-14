@@ -435,12 +435,25 @@ int main(void)
                                     0x31545354u,        // "TST1"
                                     sizeof(uint32_t));
 
+    struct flash_journal nvsram_journal;
+    bool nvsram_journal_ready = false;
+
+    const uint32_t nvsram_journal_size    = 128 * 1024;
+    const uint32_t nvsram_journal_address = test_journal_address - nvsram_journal_size;
+
+    nvsram_journal_ready = flash_journal_open(
+                                    &nvsram_journal, 
+                                    nvsram_journal_address, 
+                                    nvsram_journal_size, 
+                                    0x3153564eu,        // "NVS1"
+                                    2040);
+
     tusb_init(0);
     scpi_uart_init();
     vxw_uart_init();
     bdm_init();
     rtc_init();
-    nvsram_emu_init();
+    nvsram_emu_init(nvsram_journal_ready ? &nvsram_journal : NULL);
 
     boot_setup();
 

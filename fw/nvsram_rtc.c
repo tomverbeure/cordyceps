@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include <stdalign.h>
 #include <stdatomic.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "pico/stdlib.h"
@@ -183,7 +184,7 @@ static void program_pcf_datetime(const uint8_t ds[DS_REGISTER_COUNT])
     rtc_write_register(PCF_CONTROL_STATUS_1, control);
 }
 
-static bool read_pcf_clock_snapshot(uint8_t bytes[DS_REGISTER_COUNT])
+static bool read_pcf_datetime(uint8_t ds[DS_REGISTER_COUNT])
 {
     uint8_t pcf[PCF_YEARS + 1];
     if (rtc_read_registers(PCF_CONTROL_STATUS_1, pcf, sizeof(pcf)) != sizeof(pcf))
@@ -192,7 +193,6 @@ static bool read_pcf_clock_snapshot(uint8_t bytes[DS_REGISTER_COUNT])
     bool stopped    = pcf[PCF_CONTROL_STATUS_1] & PCF_CONTROL_STATUS_1_STOP;
     bool time_valid = !(pcf[PCF_VL_SECONDS] & PCF_VL_SECONDS_VL);
 
-    uint8_t ds[DS_REGISTER_COUNT];
     ds[DS_CONTROL] = (pcf[PCF_CENTURY_MONTHS] & PCF_CENTURY_MONTHS_CENTURY) ? 0x19 : 0x20;
     ds[DS_SECONDS] = (pcf[PCF_VL_SECONDS] & ~PCF_VL_SECONDS_VL) | (stopped ? DS_SECONDS_OSC : 0);
     ds[DS_MINUTES] = pcf[PCF_MINUTES] & 0x7f;
@@ -202,7 +202,27 @@ static bool read_pcf_clock_snapshot(uint8_t bytes[DS_REGISTER_COUNT])
     ds[DS_MONTH]   = pcf[PCF_CENTURY_MONTHS] & 0x1f;
     ds[DS_YEAR]    = pcf[PCF_YEARS];
 
-    if (!ds1742_calendar_valid(ds))
+    return ds1742_calendar_valid(ds);
+}
+
+void nvsram_rtc_timestamp(char *buf, size_t size)
+{
+    uint8_t ds[DS_REGISTER_COUNT];
+    if (!read_pcf_datetime(ds) || !(ds[DS_WEEKDAY] & DS_WEEKDAY_BF) || (ds[DS_SECONDS] & DS_SECONDS_OSC)) {
+        snprintf(buf, size, "RTC unavailable");
+        return;
+    }
+
+    // Each BCD nibble holds one decimal digit.
+    snprintf(buf, size, "%02x%02x-%02x-%02x %02x:%02x:%02x",
+             ds[DS_CONTROL], ds[DS_YEAR], ds[DS_MONTH], ds[DS_DATE],
+             ds[DS_HOURS], ds[DS_MINUTES], ds[DS_SECONDS]);
+}
+
+static bool read_pcf_clock_snapshot(uint8_t bytes[DS_REGISTER_COUNT])
+{
+    uint8_t ds[DS_REGISTER_COUNT];
+    if (!read_pcf_datetime(ds))
         return false;
 
     for (unsigned i = 0; i < DS_REGISTER_COUNT; ++i)
