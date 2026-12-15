@@ -13,6 +13,7 @@
 
 #include "nvsram_emu.h"
 #include "nvsram_rtc.h"
+#include "settings.h"
 
 #include "bdm.h"
 #include "pins.h"
@@ -22,6 +23,7 @@
 #define NVSRAM_DATA_MASK        0xff
 #define NVSRAM_ADDRESS_MASK     ((NVSRAM_SIZE - 1) << A19)
 #define NVSRAM_SAVE_QUIET_US    1000000
+#define NVSRAM_MAC_OFFSET       0x6f0
 
 static struct flash_journal *nvsram_journal;
 static atomic_bool nvsram_dirty;
@@ -86,7 +88,7 @@ static void __not_in_flash_func(nvsram_observer_core1)(void)
     }
 }
 
-void nvsram_emu_init(struct flash_journal *journal)
+void nvsram_emu_init(struct flash_journal *journal, const struct settings *settings)
 {
     nvsram_journal = journal;
 
@@ -123,6 +125,9 @@ void nvsram_emu_init(struct flash_journal *journal)
         }
     }
 
+    for (unsigned i = 0; i < sizeof(settings->mac_address); ++i)
+        nvsram_ram[NVSRAM_MAC_OFFSET + i] = nvsram_reverse_byte(settings->mac_address[i]);
+
     nvsram_rtc_init(nvsram_ram + NVSRAM_RTC_OFFSET);
 
     // CPU1 is reserved exclusively for NVSRAM transaction handling.
@@ -156,12 +161,15 @@ void nvsram_emu_process(void)
 
     memcpy(snapshot, nvsram_ram, sizeof(snapshot));
 
-    // CPU1 did a save during the copy. Restart the whole process during the next process call.
+    // If CPU1 wrote to NVSRAM during the copy, wait for another quiet period.
     if (atomic_load(&nvsram_dirty))
         return;
 
     save_to_flash_timestamp = 0;
+
     enum flash_journal_result result = flash_journal_save(nvsram_journal, snapshot, sizeof(snapshot));
+    if (result == FLASH_JOURNAL_UNCHANGED)
+        return;
 
     char timestamp[20];
     nvsram_rtc_timestamp(timestamp, sizeof(timestamp));

@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define FLASH_JOURNAL_HEADER_SIZE 24
+
 enum flash_journal_result {
     FLASH_JOURNAL_ERROR,
     FLASH_JOURNAL_UNCHANGED,
@@ -23,6 +25,7 @@ struct flash_journal {
 
 bool                      flash_journal_open(struct flash_journal *journal, uint32_t flash_address, size_t region_size, uint32_t format, size_t blob_size);
 bool                      flash_journal_load(struct flash_journal *journal, void *blob, size_t size);
+bool                      flash_journal_clear(struct flash_journal *journal);
 enum flash_journal_result flash_journal_save(struct flash_journal *journal, const void *blob, size_t size);
 
 #endif

@@ -21,6 +21,9 @@ struct record_header {
     uint32_t crc;
 };
 
+_Static_assert(sizeof(struct record_header) == FLASH_JOURNAL_HEADER_SIZE,
+               "Unexpected flash journal header size");
+
 static uint32_t crc_update(uint32_t crc, const uint8_t *bytes, size_t size)
 {
     while (size--) {
@@ -133,6 +136,35 @@ bool flash_journal_load(struct flash_journal *journal, void *blob, size_t size)
     return true;
 }
 
+static bool erase_sector(uint32_t sector_address)
+{
+    const uint8_t *sector = (const uint8_t *)sector_address;
+    if (erased(sector, FLASH_SECTOR_SIZE))
+        return true;
+
+    // Prevent interrupt handlers from accessing XIP during the erase.
+    uint32_t irq_state = save_and_disable_interrupts();
+    flash_range_erase(sector_address - XIP_BASE, FLASH_SECTOR_SIZE);
+    restore_interrupts(irq_state);
+
+    return erased(sector, FLASH_SECTOR_SIZE);
+}
+
+bool flash_journal_clear(struct flash_journal *journal)
+{
+    for (uint32_t offset = 0; offset < journal->region_size; offset += FLASH_SECTOR_SIZE) {
+        if (!erase_sector(journal->flash_address + offset)) {
+            // Some records may still be valid after a partial erase.
+            find_latest(journal);
+            return false;
+        }
+    }
+
+    journal->latest_offset = NO_RECORD;
+    journal->sequence      = 0;
+    return true;
+}
+
 static uint32_t next_record(const struct flash_journal *journal)
 {
     // Check if there is an empty record in the current sector
@@ -159,20 +191,9 @@ static uint32_t next_record(const struct flash_journal *journal)
 
     // If the next sector isn't empty, then erase it. There should always
     // be at least 1 sector that is stale.
-    uint32_t sector_address = journal->flash_address + offset;
-    const uint8_t *sector = (const uint8_t *)sector_address;
-    if (!erased(sector, FLASH_SECTOR_SIZE)) {
+    if (!erase_sector(journal->flash_address + offset))
+        return NO_RECORD;
 
-        // Disable IRQ to make sure there is no XIP. (In practise, we don't need this
-        // because all code runs from RAM.)
-        uint32_t irq_state = save_and_disable_interrupts();
-        flash_range_erase(sector_address - XIP_BASE, FLASH_SECTOR_SIZE);
-        restore_interrupts(irq_state);
-
-        // This should never happen...
-        if (!erased(sector, FLASH_SECTOR_SIZE))
-            return NO_RECORD;
-    }
     return offset;
 }
 

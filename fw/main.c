@@ -13,6 +13,7 @@
 #include "vxw_uart.h"
 #include "nvsram_emu.h"
 #include "flash_journal.h"
+#include "settings.h"
 #include "gdb.h"
 
 #define DEBUG_PB19  1
@@ -438,6 +439,13 @@ int main(void)
     struct flash_journal nvsram_journal;
     bool nvsram_journal_ready = false;
 
+    // Right now, the NVSRAM size is 2040. Add the header and you exceed 2048, which makes
+    // it impossible to fit more than 1 entry in a 4KB flash sector. If the journal size
+    // is 128KB, that means 32 entries in the journal.
+    // The flash has a 100K write life-time * 32 = 3.2M updates. We can double this by
+    // reducing the amount of data in NVSRAM. The 6-byte MAC address is the first candidate,
+    // so move that to a different journal.
+    // FIXME: reduce the NVSRAM journal data. 
     const uint32_t nvsram_journal_size    = 128 * 1024;
     const uint32_t nvsram_journal_address = test_journal_address - nvsram_journal_size;
 
@@ -448,12 +456,36 @@ int main(void)
                                     0x3153564eu,        // "NVS1"
                                     2040);
 
+    // Cordyceps settings, including the MAC address, change infrequently. 
+    // Make the journal size as small as possible: 2 flash sectors.
+    struct flash_journal settings_journal;
+    const uint32_t settings_journal_size    = 2 * FLASH_SECTOR_SIZE;
+    const uint32_t settings_journal_address = nvsram_journal_address - settings_journal_size;
+
+    flash_journal_open(&settings_journal,
+                       settings_journal_address,
+                       settings_journal_size,
+                       0x31544553u,        // "SET1"
+                       sizeof(struct settings));
+
     tusb_init(0);
     scpi_uart_init();
     vxw_uart_init();
     bdm_init();
     rtc_init();
-    nvsram_emu_init(nvsram_journal_ready ? &nvsram_journal : NULL);
+
+    struct settings settings = settings_load(&settings_journal);
+    if (!settings.valid) {
+        // TDS scopes expect an Ethernet MAC address that starts with 08:00:11.
+        settings = (struct settings){
+            .valid = 1,
+            .mac_address = {0x08, 0x00, 0x11, 0x01, 0x02, 0x03},
+        };
+        settings_save(&settings_journal, &settings);
+    }
+    settings_print(&settings);
+
+    nvsram_emu_init(nvsram_journal_ready ? &nvsram_journal : NULL, &settings);
 
     boot_setup();
 
@@ -489,6 +521,29 @@ int main(void)
                 }
                 case 'p': {
                     break;
+                }
+                case 'c': {
+                    bool test_ok      = flash_journal_clear(&test_journal);
+                    bool nvsram_ok    = flash_journal_clear(&nvsram_journal);
+                    bool settings_ok  = flash_journal_clear(&settings_journal);
+
+                    if (!test_ok)
+                        vxw_log("!!! Test journal clear failed.\n\r");
+
+                    if (!nvsram_ok)
+                        vxw_log("!!! NVSRAM journal clear failed.\n\r");
+
+                    if (!settings_ok)
+                        vxw_log("!!! Settings journal clear failed.\n\r");
+
+                    if (test_ok && nvsram_ok && settings_ok)
+                        vxw_log(">>> All flash journals cleared.\n\r");
+
+                    vxw_log(">>> Waiting for reset.\n\r");
+                    while (true) {
+                        tud_task();
+                        vxw_uart_process();
+                    }
                 }
                 case 'f': {
                     if (!test_journal_ready) {
